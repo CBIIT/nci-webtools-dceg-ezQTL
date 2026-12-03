@@ -34,14 +34,18 @@ COPY server/.Rprofile /deploy/server/
 COPY server/renv/activate.R /deploy/server/renv/
 COPY server/renv/settings.json /deploy/server/renv/
 
-# Copy cached packages into the image so they work without the build cache.
-RUN --mount=type=cache,target=/root/.cache/R/renv \
-    RENV_CONFIG_CACHE_SYMLINKS=FALSE R -e "\
-    ncpus <- parallel::detectCores(); \
-    Sys.setenv(MAKEFLAGS = paste0('-j', ncpus)); \
+# Separate downloaded Linux binaries by architecture as well as installed packages.
+ARG TARGETARCH
+
+# A lockfile change also invalidates compiled packages built against old headers.
+# Copy packages into the image so they work without the build cache.
+RUN --mount=type=cache,id=ezqtl-renv-r4.3-v2-${TARGETARCH},sharing=locked,target=/root/.cache/R/renv \
+    RENV_PATHS_CACHE="/root/.cache/R/renv/compiled/$(sha256sum renv.lock | cut -c1-64)" \
+    RENV_CONFIG_CACHE_SYMLINKS=FALSE RENV_CONFIG_INSTALL_JOBS=2 R -e "\
+    Sys.setenv(MAKEFLAGS = '-j1'); \
     repo <- sprintf('https://packagemanager.posit.co/cran/latest/bin/linux/rhel9-%s/%s', R.version[['arch']], substr(getRversion(), 1, 3)); \
     repos <- c(CRAN = repo, SOURCE = 'https://packagemanager.posit.co/cran/latest'); \
-    options(Ncpus = ncpus, repos = repos, renv.config.repos.override = repos); \
+    options(Ncpus = 2L, repos = repos, renv.config.repos.override = repos); \
     renv::restore(repos = repos);"
 
 # use build cache for npm packages
@@ -73,7 +77,6 @@ RUN git clone --depth 1 https://github.com/xtmgah/SigProfilerPlotting /tmp/SigPr
     && rm -rf /tmp/SigProfilerPlotting
 
 # copy the rest of the application
-ARG CACHE_BUST
 COPY . /deploy/
 
 RUN touch /deploy/server/.env
