@@ -1,4 +1,9 @@
-library(tidyverse)
+library(dplyr)
+library(forcats)
+library(readr)
+library(stringr)
+library(tibble)
+library(tidyr)
 library(ggplot2)
 library(cowplot)
 library(hrbrthemes)
@@ -2277,13 +2282,13 @@ locus_quantification_qtl <- function(gdata, qdata, gdata_queryid = NULL, qdata_q
     gdata_tmp <- gdata %>%
       mutate(id = paste(chr, pos, ref, alt, sep = ":")) %>%
       filter(id == gdata_queryid) %>%
-      pivot_longer(cols = -c(chr, pos, ref, alt, ), names_to = "Sample", values_to = "Genotype") %>%
+      pivot_longer(cols = all_of(osamples), names_to = "Sample", values_to = "Genotype") %>%
       select(-c(chr:alt))
   } else {
     gdata_tmp <- gdata %>%
       mutate(id = paste(chr, pos, ref, alt, sep = ":")) %>%
       dplyr::slice(1) %>%
-      pivot_longer(cols = -c(chr, pos, ref, alt, ), names_to = "Sample", values_to = "Genotype") %>%
+      pivot_longer(cols = all_of(osamples), names_to = "Sample", values_to = "Genotype") %>%
       select(-c(chr:alt))
   }
 

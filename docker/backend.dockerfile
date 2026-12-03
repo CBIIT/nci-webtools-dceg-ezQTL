@@ -3,11 +3,10 @@ FROM public.ecr.aws/amazonlinux/amazonlinux:2023
 RUN dnf -y update \
     && dnf -y install spal-release \
     && dnf -y install \
+    cmake \
     nodejs24 \
     R-4.3.2 \
     fribidi-devel \
-    libtiff-devel \
-    libjpeg-devel \
     lapack-devel \
     blas-devel \
     gsl-devel \
@@ -41,8 +40,9 @@ RUN --mount=type=cache,target=/root/.cache/R/renv \
     ncpus <- parallel::detectCores(); \
     Sys.setenv(MAKEFLAGS = paste0('-j', ncpus)); \
     repo <- sprintf('https://packagemanager.posit.co/cran/latest/bin/linux/rhel9-%s/%s', R.version[['arch']], substr(getRversion(), 1, 3)); \
-    options(Ncpus = ncpus, repos = c(CRAN = repo), renv.config.repos.override = repo); \
-    renv::restore();"
+    repos <- c(CRAN = repo, SOURCE = 'https://packagemanager.posit.co/cran/latest'); \
+    options(Ncpus = ncpus, repos = repos, renv.config.repos.override = repos); \
+    renv::restore(repos = repos);"
 
 # use build cache for npm packages
 COPY server/package*.json /deploy/server/

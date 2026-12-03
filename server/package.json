@@ -8,6 +8,7 @@
     "start": "pm2-runtime start pm2.config.json --only prod",
     "start:dev": "pm2-runtime start pm2.config.json --only dev",
     "test": "echo \"Error: no test specified\" && exit 1",
+    "test:r": "Rscript tests/regression.R",
     "format": "prettier --single-quote --write \"**/*.{js,json}\""
   },
   "author": "",
