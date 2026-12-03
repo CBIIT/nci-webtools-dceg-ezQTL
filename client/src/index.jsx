@@ -1,3 +1,5 @@
+// react-table v7 dist expects a global regeneratorRuntime (CRA used to provide it)
+import 'regenerator-runtime/runtime';
 import React, { createContext } from 'react';
 import ReactDOM from 'react-dom';
 import { Provider } from 'react-redux';
