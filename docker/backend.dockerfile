@@ -12,7 +12,8 @@ RUN dnf -y update \
     blas-devel \
     gsl-devel \
     mpfr-devel \
-    python3-pip \
+    python3.13 \
+    python3.13-pip \
     git \
     tar \
     htslib-tools \
@@ -21,8 +22,8 @@ RUN dnf -y update \
 
 # Keep pip dependencies separate from RPM-managed Python packages.
 ENV PATH="/opt/venv/bin:${PATH}"
-RUN python3 -m venv /opt/venv \
-    && pip3 install --no-cache-dir scipy pandas numpy tensorflow boto3
+RUN python3.13 -m venv /opt/venv \
+    && pip3.13 install --no-cache-dir scipy pandas numpy boto3
 
 RUN mkdir -p /deploy/server /deploy/logs
 

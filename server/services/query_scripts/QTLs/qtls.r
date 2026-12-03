@@ -44,7 +44,7 @@ getPublicLD <- function(ldKey, request, chromosome, minpos, maxpos, ldProject) {
       info <- data.frame(chr = integer(), pos = integer(), id = character(), ref = character(), alt = character())
     }
   } else if (ldProject == "UKBB") {
-    cmd <- paste0("python3 ", appScriptsPath, "/LD_extract_UKBB_npz.py -q chr", chromosome, ":", minpos, "-", maxpos, " -b ", bucket, " -o ", LDFile)
+    cmd <- paste0("python3.13 ", appScriptsPath, "/LD_extract_UKBB_npz.py -q chr", chromosome, ":", minpos, "-", maxpos, " -b ", bucket, " -o ", LDFile)
     system(cmd)
 
     out <- read_delim(LDFile, delim = "\t", col_names = F, col_types = cols("X2" = "c"))

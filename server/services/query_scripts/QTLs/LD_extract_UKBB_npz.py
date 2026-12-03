@@ -31,7 +31,7 @@ import sys
 import scipy.sparse as sparse
 import pandas as pd
 import numpy as np
-import tensorflow as tf
+# import tensorflow as tf
 import boto3
 
 # def Basic_Variables():
