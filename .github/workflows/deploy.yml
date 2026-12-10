@@ -31,33 +31,29 @@ jobs:
       FRONTEND_CONTAINER_PORT: 80
       BACKEND_CONTAINER_PORT: 9000
       TIER: ${{ inputs.tier }}
-      IMAGE_TIER: ${{ contains(fromJson('["dev","qa"]'), inputs.tier) && 'development' || 'release' }}
       ECS_WORKER_CPU_UNITS: "4 vCPU"
       ECS_WORKER_MEMORY_UNITS: "16 GB"
       CICD_ROLE_ARN: arn:aws:iam::${{ secrets.AWS_ACCOUNT_ID }}:role/power-user-github-actions-cicd
 
     steps:
-      - uses: "actions/checkout@v6.0.2"
+      - uses: "actions/checkout@v7.0.1"
 
       - name: Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@v6.0.0
+        uses: aws-actions/configure-aws-credentials@v6.3.0
         with:
           role-to-assume: ${{ env.CICD_ROLE_ARN }}
-          role-session-name: ${{ env.TIER }}-${{ env.APP }}-deploy-${{ github.ref_name }}
+          role-session-name: ${{ env.TIER }}-${{ env.APP }}-deploy-${{ inputs.tier }}
           aws-region: ${{ env.AWS_REGION }}
 
       - name: Set dynamic environment variables
         run: |
-          BRANCH="${{ github.ref_name }}"
-
           TIMESTAMP=$(date +"%Y%m%d%H%M%S")
           REPO="${{ secrets.AWS_ACCOUNT_ID }}.dkr.ecr.$AWS_REGION.amazonaws.com/$APP"
           echo "IMAGE_REPOSITORY=$REPO" >> $GITHUB_ENV
-          echo "FRONTEND_IMAGE=$REPO:$IMAGE_TIER-frontend-$BRANCH-$TIMESTAMP" >> $GITHUB_ENV
-          echo "BACKEND_IMAGE=$REPO:$IMAGE_TIER-backend-$BRANCH-$TIMESTAMP" >> $GITHUB_ENV
-          echo "FRONTEND_IMAGE_LATEST=$REPO:$IMAGE_TIER-frontend-$BRANCH-latest" >> $GITHUB_ENV
-          echo "BACKEND_IMAGE_LATEST=$REPO:$IMAGE_TIER-backend-$BRANCH-latest" >> $GITHUB_ENV
-          echo "PARAMETER_PATH=/analysistools/${TIER}/${APP}" >> $GITHUB_ENV
+          echo "FRONTEND_IMAGE=$REPO:frontend-$TIER-$TIMESTAMP" >> $GITHUB_ENV
+          echo "BACKEND_IMAGE=$REPO:backend-$TIER-$TIMESTAMP" >> $GITHUB_ENV
+          echo "FRONTEND_IMAGE_LATEST=$REPO:frontend-$TIER-latest" >> $GITHUB_ENV
+          echo "BACKEND_IMAGE_LATEST=$REPO:backend-$TIER-latest" >> $GITHUB_ENV
           echo "ENVIRONMENT_TIER=${TIER^^}" >> $GITHUB_ENV
 
           if [[ "$TIER" == "dev" ]]; then
@@ -99,19 +95,19 @@ jobs:
 
       - name: Login to Amazon ECR
         id: login-ecr
-        uses: aws-actions/amazon-ecr-login@v2.1.0
+        uses: aws-actions/amazon-ecr-login@v2.2.0
         with:
           mask-password: true
 
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v4.0.0
+        uses: docker/setup-buildx-action@v4.4.1
 
       - name: Create and use a new builder instance
         run: |
           docker buildx create --name mybuilder --use
 
       - name: Build backend image ${{ env.BACKEND_IMAGE }}
-        uses: docker/build-push-action@v7.0.0
+        uses: docker/build-push-action@v7.4.0
         with:
           context: .
           file: docker/backend.dockerfile
@@ -124,7 +120,7 @@ jobs:
           cache-to: type=inline
 
       - name: Build frontend image ${{ env.FRONTEND_IMAGE }}
-        uses: docker/build-push-action@v7.0.0
+        uses: docker/build-push-action@v7.4.0
         with:
           context: .
           file: docker/frontend.dockerfile
@@ -133,37 +129,28 @@ jobs:
           tags: |
             ${{ env.FRONTEND_IMAGE }}
             ${{ env.FRONTEND_IMAGE_LATEST }}
-          build-args: |
-            APP_VERSION=${{ github.ref_name }}
           cache-from: type=registry,ref=${{ env.FRONTEND_IMAGE_LATEST }}
           cache-to: type=inline
 
+      - name: Create rendered task definitions directory
+        run: mkdir -p rendered
+
       - name: Substitute web task definition variables
-        id: substitute-web-task-definition
         run: |
-          echo "Substituting web task definition variables"
-          envsubst < $TASK_DEFINITION_TEMPLATE_PATH/web.yml > web.yml
+          envsubst < "$TASK_DEFINITION_TEMPLATE_PATH/web.yml" > rendered/web.yml
+          echo "Rendered web task definition:"
+          cat rendered/web.yml
 
       - name: Substitute worker task definition variables
-        id: substitute-worker-task-definition
         run: |
-          echo "Substituting worker task definition variables"
-          envsubst < $TASK_DEFINITION_TEMPLATE_PATH/worker.yml > worker.yml
-
-      - name: Print rendered web task definition
-        run: |
-          echo "Rendered web Task Definition:"
-          cat web.yml
-
-      - name: Print rendered worker task definition
-        run: |
-          echo "Rendered Worker Task Definition:"
-          cat worker.yml
+          envsubst < "$TASK_DEFINITION_TEMPLATE_PATH/worker.yml" > rendered/worker.yml
+          echo "Rendered worker task definition:"
+          cat rendered/worker.yml
 
       - name: Register task definitions
         run: |
-          aws ecs register-task-definition --cli-input-yaml file://web.yml
-          aws ecs register-task-definition --cli-input-yaml file://worker.yml
+          aws ecs register-task-definition --cli-input-yaml file://rendered/web.yml
+          aws ecs register-task-definition --cli-input-yaml file://rendered/worker.yml
 
       - name: Update web service
         run: |
@@ -188,4 +175,4 @@ jobs:
           echo "## Deployment Summary" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
           echo "- **Tier:** ${{ env.TIER }}" >> $GITHUB_STEP_SUMMARY
-          echo "- **Branch:** ${{ github.ref_name }}" >> $GITHUB_STEP_SUMMARY
+          printf '%s\n' "- **Branch:** $GITHUB_REF_NAME" >> "$GITHUB_STEP_SUMMARY"

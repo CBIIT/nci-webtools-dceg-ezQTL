@@ -5,7 +5,8 @@ locus_colocalization_eCAVIAR <- function(gwasFile, assocFile, LDFile, select_ref
   source(file.path(appScriptsPath, "ezQTL_ztw.R"))
   outputFolder <- file.path(Sys.getenv("OUTPUT_FOLDER"), request)
   library(jsonlite)
-  library(tidyverse)
+  library(dplyr)
+  library(readr)
   library(ggrepel)
   library(aws.s3)
 

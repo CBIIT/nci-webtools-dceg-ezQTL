@@ -19,6 +19,8 @@ containerDefinitions:
     image: public.ecr.aws/aws-observability/aws-for-fluent-bit:stable
     firelensConfiguration:
       type: fluentbit
+      options:
+        enable-ecs-log-metadata: "true"
     memoryReservation: 50
     logConfiguration:
       logDriver: awslogs
@@ -27,9 +29,65 @@ containerDefinitions:
         awslogs-region: "$AWS_REGION"
         awslogs-stream-prefix: logs
 
+  - name: datadog-agent
+    image: public.ecr.aws/datadog/agent:7-fips
+    essential: false
+    memoryReservation: 256
+    environment:
+      - name: ECS_FARGATE
+        value: "true"
+      - name: DD_SITE
+        value: ddog-gov.com
+      - name: DD_ENV
+        value: "$TIER"
+      - name: DD_APM_ENABLED
+        value: "true"
+      - name: DD_TAGS
+        value: "project:$APP team:analysis-tools"
+    secrets:
+      - name: DD_API_KEY
+        valueFrom: /analysistools/$TIER/datadog/api_key
+    healthCheck:
+      command:
+        - CMD-SHELL
+        - agent health
+      interval: 30
+      timeout: 5
+      retries: 3
+      startPeriod: 15
+    logConfiguration:
+      logDriver: awslogs
+      options:
+        awslogs-group: "/analysistools/$TIER/$APP/worker"
+        awslogs-region: "$AWS_REGION"
+        awslogs-stream-prefix: datadog-agent
+
   - name: "worker"
     image: "$BACKEND_IMAGE_LATEST"
+    dependsOn:
+      - containerName: logs
+        condition: START
+      - containerName: datadog-agent
+        condition: START
+    dockerLabels:
+      com.datadoghq.tags.service: "$APP-worker"
+      com.datadoghq.tags.env: "$TIER"
+      com.datadoghq.tags.version: "$GITHUB_SHA"
     environment:
+      - name: DD_SERVICE
+        value: "$APP-worker"
+      - name: DD_ENV
+        value: "$TIER"
+      - name: DD_VERSION
+        value: "$GITHUB_SHA"
+      - name: DD_LOGS_INJECTION
+        value: "true"
+      - name: DD_TAGS
+        value: "project:$APP,team:analysis-tools"
+      - name: DD_AGENT_HOST
+        value: "127.0.0.1"
+      - name: NODE_OPTIONS
+        value: "--import dd-trace/initialize.mjs"
       - name: AWS_DEFAULT_REGION
         value: "$AWS_REGION"
       - name: APP_NAME
@@ -98,10 +156,10 @@ containerDefinitions:
       options:
         Name: datadog
         tls: "on"
-        tls.verify: "off"
-        dd_service: "$TIER-$APP-worker"
+        tls.verify: "on"
+        dd_service: "$APP-worker"
         dd_source: "nodejs"
-        dd_tags: "project:$APP tier:$TIER"
+        dd_tags: "env:$TIER,version:$GITHUB_SHA,project:$APP,team:analysis-tools"
         provider: ecs
       secretOptions:
         - name: Host
@@ -110,6 +168,8 @@ containerDefinitions:
           valueFrom: /analysistools/$TIER/datadog/api_key
 tags:
   - key: Project
+    value: "$APP"
+  - key: ApplicationName
     value: "$APP"
   - key: ResourceName
     value: "$TIER-$APP-worker-ecs-task"

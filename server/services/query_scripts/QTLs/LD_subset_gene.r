@@ -1,5 +1,6 @@
 #setwd('/Volumes/data/NF_eQTL_ALL/CAVIAR_newGWAS_2019/LD/test/')
-library(tidyverse)
+library(dplyr)
+library(readr)
 args = commandArgs(trailingOnly=TRUE)
 ldfile <- args[1]
 tmpdir <- args[2]

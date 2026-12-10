@@ -59,6 +59,14 @@ export function Documentation() {
         <p>
           <b>Release History</b>
         </p>
+        <i>ezQTL 2.4.0 (12/21/2026)</i>
+        <ul>
+          <li>Bug fixes</li>
+        </ul>
+        <i>ezQTL 2.3.0 (11/04/2026)</i>
+        <ul>
+          <li>Bug fixes</li>
+        </ul>
         <i>ezQTL 2.2.0 (04/02/2026)</i>
         <ul>
           <li>Updated LDlink - LDpop links</li>

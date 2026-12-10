@@ -44,7 +44,7 @@ getPublicLD <- function(ldKey, request, chromosome, minpos, maxpos, ldProject) {
       info <- data.frame(chr = integer(), pos = integer(), id = character(), ref = character(), alt = character())
     }
   } else if (ldProject == "UKBB") {
-    cmd <- paste0("python3 ", appScriptsPath, "/LD_extract_UKBB_npz.py -q chr", chromosome, ":", minpos, "-", maxpos, " -b ", bucket, " -o ", LDFile)
+    cmd <- paste0("python3.13 ", appScriptsPath, "/LD_extract_UKBB_npz.py -q chr", chromosome, ":", minpos, "-", maxpos, " -b ", bucket, " -o ", LDFile)
     system(cmd)
 
     out <- read_delim(LDFile, delim = "\t", col_names = F, col_types = cols("X2" = "c"))
@@ -452,7 +452,11 @@ locus_quantification <- function(tmp, exprFile, genoFile, edata, gdata, traitID,
 
 locus_alignment_boxplots <- function(exprFile, genoFile, info, request) {
   outputFolder <- file.path(Sys.getenv("OUTPUT_FOLDER"), request)
-  library(tidyverse)
+  library(dplyr)
+  library(readr)
+  library(stringr)
+  library(tibble)
+  library(tidyr)
   # library(forcats)
   library(jsonlite)
   # initialize locus alignment boxplots data as empty until data file detected
@@ -487,7 +491,11 @@ locus_alignment_boxplots <- function(exprFile, genoFile, info, request) {
 
 main <- function(assocFile, exprFile, genoFile, gwasFile, LDFile, request, select_pop, select_gene, select_dist, select_ref, recalculateAttempt, recalculatePop, recalculateGene, recalculateDist, recalculateRef, ldProject, qtlKey, ldKey, gwasKey, select_chromosome, select_position, genome_build) {
   outputFolder <- file.path(Sys.getenv("OUTPUT_FOLDER"), request)
-  library(tidyverse)
+  library(dplyr)
+  library(readr)
+  library(stringr)
+  library(tibble)
+  library(tidyr)
   # library(forcats)
   library(jsonlite)
   library(broom)
