@@ -1,9 +1,5 @@
-import React from 'react';
-import ReactPlotly from 'react-plotly.js';
+import Plot from 'react-plotly.js';
 import './plotly-wrapper.scss';
-
-// react-plotly.js is CJS; in a "type": "module" package its default import is module.exports
-const Plot = ReactPlotly.default;
 
 export default function PlotlyPlot(params) {
   return (
@@ -13,7 +9,7 @@ export default function PlotlyPlot(params) {
       style={params.style}
       data={params.data}
       layout={params.layout}
-      config={params.config}
+      config={{ showSendToCloud: false, ...params.config }}
       onClick={params.onClick}
       onHover={params.onHover}
       onRelayout={params.onRelayout}
