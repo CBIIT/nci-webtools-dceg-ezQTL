@@ -6,7 +6,7 @@ import {
   NavLink,
   Redirect,
 } from 'react-router-dom';
-import { NCIFooter } from '@cbiitss/react-components';
+import { NCIFooter } from './components/controls/nci-footer/nci-footer';
 import { Home } from './components/pages/home/home';
 import { QTLsGWAS } from './components/pages/qtls-gwas/qtls-gwas';
 import { Documentation } from './components/pages/documentation/documentation';
@@ -17,10 +17,15 @@ import 'font-awesome/css/font-awesome.min.css';
 import { ErrorModal } from './components/controls/error-modal/error-modal';
 import Alert from 'react-bootstrap/Alert';
 import { useDispatch, useSelector } from 'react-redux';
+import { preconnect, preload } from 'react-dom';
 import { updateAlert, updatePublications } from './services/actions';
 import { SuccessModal } from './components/controls/success-modal/success-modal';
 
 export function App() {
+  preconnect('https://analysistools.cancer.gov');
+  preconnect('https://cbiit.github.io');
+  preload('assets/images/ezqtl-logo.png', { as: 'image' });
+
   const dispatch = useDispatch();
 
   const alert = useSelector((state) => state.alert);
@@ -118,11 +123,11 @@ export function App() {
         <div>
           <a
             href={window.location.href + '#main'}
-            className="sr-only sr-only-focusable d-block text-white bg-primary-dark text-center"
+            className="visually-hidden visually-hidden-focusable d-block text-white bg-primary-dark text-center"
           >
             Skip to Main Content
           </a>
-          <div className="ml-4 mr-5">
+          <div className="ms-4 me-5">
             <div className="p-2 d-none d-sm-block">
               <div className="d-flex">
                 <a href="https://dceg.cancer.gov/" target="_blank">
@@ -133,7 +138,7 @@ export function App() {
                   />
                 </a>
                 <img
-                  className="d-none d-md-block ml-auto my-auto"
+                  className="d-none d-md-block ms-auto my-auto"
                   src="assets/images/ezqtl-logo.png"
                   alt="ezQTL Logo"
                   height="80"
@@ -156,12 +161,12 @@ export function App() {
         <div className="container">
           <Navbar.Toggle aria-controls="app-navbar" />
           <Navbar.Collapse id="app-navbar">
-            <Nav className="mr-auto">
+            <Nav className="me-auto">
               {links.map((link, index) => (
                 <NavLink
                   key={`navlink-${index}`}
                   exact={link.route === '/'}
-                  activeClassName="active font-weight-bold"
+                  activeClassName="active fw-bold"
                   className="nav-link px-3"
                   to={link.route}
                 >
@@ -173,7 +178,7 @@ export function App() {
         </div>
       </Navbar>
       <main id="main" style={{ backgroundColor: '#EEEEEE' }}>
-        <h1 className="sr-only">ezQTL</h1>
+        <h1 className="visually-hidden">ezQTL</h1>
         <ErrorModal />
         <SuccessModal />
         <div className="bg-white container py-4 shadow">

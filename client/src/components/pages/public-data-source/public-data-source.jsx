@@ -16,11 +16,12 @@ export function PublicDataSource() {
 
   return (
     <div className="mx-2 bg-white">
+      <title>ezQTL - Public Data Source</title>
       <div className="mb-4">
         <p>
-        The following table shows the public data sources (LD matrix, QTL associations, 
-        and GWAS summary statistics) currently available through ezQTL website. We will 
-        regularly update these public data sources.
+          The following table shows the public data sources (LD matrix, QTL
+          associations, and GWAS summary statistics) currently available through
+          ezQTL website. We will regularly update these public data sources.
         </p>
       </div>
 

@@ -5,6 +5,7 @@ import { HashLink } from 'react-router-hash-link';
 export function Documentation() {
   return (
     <div className="px-2">
+      <title>ezQTL - Documentation</title>
       <div id="help-logo" className="text-center">
         <img height="150" src="assets/images/ezqtl-logo.png" alt="ezQTL Logo" />
       </div>
@@ -849,14 +850,14 @@ export function Documentation() {
         <p>
           <b>Frequently Asked Questions</b>
         </p>
-        <p className="ml-3">
+        <p className="ms-3">
           <i>
             What is a colocalization analysis, and are there any other
             approaches to perform colocalization analysis than what is provided
             by ezQTL?
           </i>
         </p>
-        <p className="ml-5">
+        <p className="ms-5">
           Colocalization is a statistical method examining if the same "causal”
           variant is underlying both eQTL and GWAS signals, as opposed to some
           SNPs showing significant P-values in both assays by chance. Two major
@@ -868,13 +869,13 @@ export function Documentation() {
           their performance. We may include additional colocalization algorithms
           in the future.
         </p>
-        <p className="ml-3">
+        <p className="ms-3">
           <i>
             What is the LD Matrix data? Should I calculate LD matrix data from
             my own GWAS or QTL samples?
           </i>
         </p>
-        <p className="ml-5">
+        <p className="ms-5">
           Linkage Disequilibrium (LD) refers to the non-random association of
           alleles at two or more loci in the general population. For the
           colocalization analysis between GWAS and QTL, the LD produces an
@@ -893,10 +894,10 @@ export function Documentation() {
           difference of LD Matrices between user’s study and public study by
           using the Locus LD module.
         </p>
-        <p className="ml-3">
+        <p className="ms-3">
           <i>What is the genome build version for the public data source?</i>
         </p>
-        <p className="ml-5">
+        <p className="ms-5">
           For the LD matrices in public data source, the 1000 genomes support
           both GRCh37 and GRCh38 for all the populations. The UK BioBank only
           supports the GRCh37 for now. For QTL in public data source, both GTEx
@@ -907,13 +908,13 @@ export function Documentation() {
           to support conversion of genome build versions between GRCh37 and
           GRCh38 for all datasets.
         </p>
-        <p className="ml-3">
+        <p className="ms-3">
           <i>
             For researchers who upload their own data, how will the data be
             stored and protected?
           </i>
         </p>
-        <p className="ml-5">
+        <p className="ms-5">
           For the genomic data privacy, the input data in ezQTL is encrypted and
           secured during the data transition, calculation and temporary storing.
           All the input data and results per query or submission will be deleted
