@@ -11,6 +11,9 @@ RUN dnf -y update \
     blas-devel \
     gsl-devel \
     mpfr-devel \
+    openssl-devel \
+    libcurl-devel \
+    pkg-config \
     python3.13 \
     python3.13-pip \
     git \
