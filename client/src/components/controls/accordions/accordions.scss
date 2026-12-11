@@ -1,27 +1,28 @@
 .accordions > .accordion {
-  &:first-child {
-    .card {
-      border-top-left-radius: 0.25rem;
-      border-top-right-radius: 0.25rem;
-    }
-  }
-
-  &:last-child {
-    .card {
-      border-bottom-left-radius: 0.25rem;
-      border-bottom-right-radius: 0.25rem;
-      border-bottom: 1px solid rgba(0, 0, 0, 0.125);
-    }
-  }
-
-  .card {
+  .accordion-item {
+    border-top: 3px solid #bb0e3d;
     border-bottom: 0;
     border-radius: 0;
+  }
 
-    .card-header {
-      &:hover {
-        color: steelblue;
-      }
+  .accordion-button {
+    font-weight: bold;
+    background-color: #f1f1f1;
+    box-shadow: none;
+
+    &:hover {
+      color: steelblue;
     }
+  }
+
+  &:first-child .accordion-item {
+    border-top-left-radius: 0.25rem;
+    border-top-right-radius: 0.25rem;
+  }
+
+  &:last-child .accordion-item {
+    border-bottom-left-radius: 0.25rem;
+    border-bottom-right-radius: 0.25rem;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.125);
   }
 }

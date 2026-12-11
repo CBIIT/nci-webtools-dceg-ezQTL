@@ -26,7 +26,7 @@ const DefaultLoader = (props) => (
     {props.children || props.content || (
       <>
         <Spinner animation="border" variant="primary" role="status"></Spinner>
-        <div className="sr-only">Loading...</div>
+        <div className="visually-hidden">Loading...</div>
       </>
     )}
   </div>

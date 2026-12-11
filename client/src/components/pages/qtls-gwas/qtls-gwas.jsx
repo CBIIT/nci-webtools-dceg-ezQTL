@@ -22,6 +22,7 @@ export function QTLsGWAS({ match }) {
 
   return (
     <div className="px-2">
+      <title>ezQTL - Analyses</title>
       <SidebarContainer
         className=""
         collapsed={!_openSidebar}

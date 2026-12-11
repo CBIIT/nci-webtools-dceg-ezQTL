@@ -85,9 +85,9 @@ export default function Zoom({
                       {title && <strong className="mx-auto">{title}</strong>}
                     </Col>
                     <Col className="d-flex text-nowrap">
-                      <div className="d-flex align-items-end ml-auto mb-auto">
+                      <div className="d-flex align-items-end ms-auto mb-auto">
                         <a
-                          className="ml-auto"
+                          className="ms-auto"
                           href={plotURL}
                           download={downloadName || true}
                         >
@@ -95,7 +95,7 @@ export default function Zoom({
                         </a>
                         {txtPath && (
                           <Button
-                            className="p-0 border-0 ml-3"
+                            className="p-0 border-0 ms-3"
                             variant="link"
                             onClick={() => downloadData(txtPath)}
                           >
@@ -105,7 +105,7 @@ export default function Zoom({
                       </div>
                       <Button
                         size="sm"
-                        className="ml-3"
+                        className="ms-3"
                         variant="secondary"
                         onClick={zoomIn}
                         aria-label="zoom in"
@@ -117,7 +117,7 @@ export default function Zoom({
                       </Button>
                       <Button
                         size="sm"
-                        className="ml-1"
+                        className="ms-1"
                         variant="secondary"
                         onClick={zoomOut}
                         aria-label="zoom out"
@@ -129,7 +129,7 @@ export default function Zoom({
                       </Button>
                       <Button
                         size="sm"
-                        className="ml-1"
+                        className="ms-1"
                         variant="secondary"
                         onClick={resetTransform}
                         aria-label="reset zoom"

@@ -270,10 +270,11 @@ export function LocusColocalization() {
   return (
     <div className="px-3 py-2" style={{ minHeight: '500px' }}>
       <div className="mb-2 d-flex justify-content-center">
-        <ButtonGroup toggle>
+        <ButtonGroup>
           {radios.map((radio, idx) => (
             <ToggleButton
               key={idx}
+              id={`colocalization-radio-${radio.value}`}
               type="radio"
               variant="primary"
               name="radio"
@@ -451,14 +452,16 @@ export function LocusColocalization() {
                 !isLoadingHyprcoloc && hyprcolocError ? hyprcolocError : null
               }
             />
-            {hyprcolocSNPScore_table && !isLoadingHyprcoloc && !hyprcolocError && (
-              <div className="mb-2">
-                <Zoom
-                  plotURL={`api/data/output/${request}/hyprcoloc_snpscore_table.svg`}
-                  className="border rounded p-3"
-                />
-              </div>
-            )}
+            {hyprcolocSNPScore_table &&
+              !isLoadingHyprcoloc &&
+              !hyprcolocError && (
+                <div className="mb-2">
+                  <Zoom
+                    plotURL={`api/data/output/${request}/hyprcoloc_snpscore_table.svg`}
+                    className="border rounded p-3"
+                  />
+                </div>
+              )}
             <p>
               The green solid line indicates our own suggested threshold. We
               strongly encourage the users to refer to the original publication
@@ -547,8 +550,8 @@ export function LocusColocalization() {
                     <p>
                       The barplot below shows the colocalization results based
                       on different windows as described above. The green solid
-                      line indicates the suggested threshold (CLPP &gt; 0.01) for
-                      the colocalization using eCAVIAR. Any traits that pass
+                      line indicates the suggested threshold (CLPP &gt; 0.01)
+                      for the colocalization using eCAVIAR. Any traits that pass
                       this threshold will be highlighted with the best candidate
                       SNP.
                     </p>

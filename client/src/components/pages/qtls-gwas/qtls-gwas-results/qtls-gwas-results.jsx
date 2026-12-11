@@ -113,10 +113,10 @@ export function QTLsGWASResults({ queueRequest }) {
             title={item.title}
             disabled={item.disabled}
             tabClassName={`mx-0 ${
-              activeResultsTab == item.key ? 'font-weight-bold' : ''
+              activeResultsTab == item.key ? 'fw-bold' : ''
             }`}
           >
-            <div className="rounded-bottom border-left border-bottom border-right">
+            <div className="rounded-bottom border-start border-bottom border-end">
               {(item.key == 'locus-alignment' || item.key == 'locus-table') &&
                 (locus_alignment.data || locus_table.data) &&
                 submitted &&

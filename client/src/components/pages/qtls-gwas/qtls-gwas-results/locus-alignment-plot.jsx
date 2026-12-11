@@ -182,7 +182,7 @@ export function LocusAlignmentPlot(params) {
             width: '200px',
             border: `1px solid ${tooltip.data.color}`,
           }}
-          className="text-left qq-plot-tooltip"
+          className="text-start qq-plot-tooltip"
         >
           <div>
             {/* chr:pos */}
@@ -253,7 +253,8 @@ export function LocusAlignmentPlot(params) {
                     '&pop=' +
                     inputs['select_pop'][0].split('+').join('%2B') +
                     '&r2_d=r2' +
-                    '&genome_build=' + genome.value.toLowerCase()
+                    '&genome_build=' +
+                    genome.value.toLowerCase()
                   }
                   target="_blank"
                   rel="noreferrer"

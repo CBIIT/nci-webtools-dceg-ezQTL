@@ -1,60 +1,21 @@
-import React, { useState } from 'react';
-import { Accordion, Card } from 'react-bootstrap';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faChevronDown, faChevronUp } from '@fortawesome/free-solid-svg-icons';
+import React from 'react';
+import { Accordion } from 'react-bootstrap';
 import './accordions.scss';
 
-const { Header, Body } = Card;
-const { Toggle, Collapse } = Accordion;
-
-// Bootstrap 4 Accordion with all cards open by default
 export default function Accordions({ components, bodyClass }) {
-  const [toggleCollapse, setCollpase] = useState(
-    components.reduce(
-      (acc, component, index) => ({
-        ...acc,
-        [`${index}`]: component.collapseDefault,
-      }),
-      {}
-    )
-  );
-
   return (
     <div className="accordions">
-      {components.map(({ title, collapseDefault, component }, index) => {
-        return (
-          <Accordion
-            defaultActiveKey={collapseDefault ? null : `${index}`}
-            key={`${index}`}
-          >
-            <Card>
-              <Toggle
-                className="font-weight-bold d-flex justify-content-between"
-                style={{ borderTop: `3px solid #bb0e3d` }}
-                as={Header}
-                eventKey={`${index}`}
-                onClick={() =>
-                  setCollpase({
-                    ...toggleCollapse,
-                    [`${index}`]: !toggleCollapse[`${index}`],
-                  })
-                }
-              >
-                {title}
-                <FontAwesomeIcon
-                  className="align-self-center"
-                  icon={
-                    toggleCollapse[`${index}`] ? faChevronDown : faChevronUp
-                  }
-                />
-              </Toggle>
-              <Collapse eventKey={`${index}`}>
-                <Body className={bodyClass}>{component}</Body>
-              </Collapse>
-            </Card>
-          </Accordion>
-        );
-      })}
+      {components.map(({ title, collapseDefault, component }, index) => (
+        <Accordion
+          defaultActiveKey={collapseDefault ? null : `${index}`}
+          key={`${index}`}
+        >
+          <Accordion.Item eventKey={`${index}`}>
+            <Accordion.Header>{title}</Accordion.Header>
+            <Accordion.Body className={bodyClass}>{component}</Accordion.Body>
+          </Accordion.Item>
+        </Accordion>
+      ))}
     </div>
   );
 }

@@ -473,10 +473,10 @@ const drawLocusAlignment = (response) => {
       autorange: true,
       automargin: true,
       // overlaying: 'y3',
-      title: `${
+      title: { text: `${
         response.data.info.inputs.association_file[0] != 'false' ? 'QTLs' : ''
       } -log10(<i>P</i>-value), 
-        ${response.data['locus_alignment']['top'][0][0]['gene_symbol']}`,
+        ${response.data['locus_alignment']['top'][0][0]['gene_symbol']}` },
       domain: [0.05, 1],
       zeroline: false,
       linecolor: 'black',
@@ -492,11 +492,13 @@ const drawLocusAlignment = (response) => {
       autorange: true,
       automargin: true,
       overlaying: 'y2',
-      title: `${
+      title: {
+        text: `${
         response.data.info.inputs.association_file[0] != 'false' ? 'QTLs' : ''
       } Recombination Rate (cM/Mb)`,
-      titlefont: {
+        font: {
         color: 'blue',
+      },
       },
       tickfont: {
         color: 'blue',
@@ -829,7 +831,7 @@ const drawLocusAlignmentGWAS = (response) => {
     yaxis2: {
       autorange: true,
       automargin: true,
-      title: 'GWAS -log10(<i>P</i>-value)',
+      title: { text: 'GWAS -log10(<i>P</i>-value)' },
       domain: [0.03, 0.54],
       zeroline: false,
       linecolor: 'black',
@@ -861,9 +863,11 @@ const drawLocusAlignmentGWAS = (response) => {
     yaxis4: {
       autorange: true,
       automargin: true,
-      title: 'Recombination Rate (cM/Mb)',
-      titlefont: {
+      title: {
+        text: 'Recombination Rate (cM/Mb)',
+        font: {
         color: 'blue',
+      },
       },
       tickfont: {
         color: 'blue',
@@ -878,9 +882,11 @@ const drawLocusAlignmentGWAS = (response) => {
     yaxis5: {
       autorange: true,
       automargin: true,
-      title: 'Recombination Rate (cM/Mb)',
-      titlefont: {
+      title: {
+        text: 'Recombination Rate (cM/Mb)',
+        font: {
         color: 'blue',
+      },
       },
       tickfont: {
         color: 'blue',
@@ -1347,7 +1353,7 @@ export const drawLocusAlignmentScatter = (
       xaxis: {
         autorange: true,
         automargin: true,
-        title: '-log10(GWAS <i>P</i>-value)',
+        title: { text: '-log10(GWAS <i>P</i>-value)' },
         font: {
           color: 'black',
         },
@@ -2026,12 +2032,11 @@ const drawLocusAlignmentBoxplots = (params, response) => {
     width: 660,
     height: 600,
     xaxis: {
-      title:
-        params.info['rsnum'] +
+      title: { text: params.info['rsnum'] +
         ' genotype: ' +
         params.info['ref'] +
         '->' +
-        params.info['alt'],
+        params.info['alt'] },
       font: {
         color: 'black',
       },
@@ -2040,7 +2045,7 @@ const drawLocusAlignmentBoxplots = (params, response) => {
       },
     },
     yaxis: {
-      title: params.info['gene_symbol'] + ' Quantification (log2)',
+      title: { text: params.info['gene_symbol'] + ' Quantification (log2)' },
       autorange: true,
       showgrid: true,
       zeroline: true,

@@ -206,7 +206,7 @@ function normalizeCellValue(value) {
  * `data/appData/vQTL2_resource.xlsx`) has no date-typed cells, so this is not
  * observable today — but it is the contract to check if that workbook ever
  * gains date columns.
- * @param {import('exceljs').Worksheet} worksheet
+ * @param {import('exceljs-community').Worksheet} worksheet
  * @returns {object[]}
  */
 export function sheetToJson(worksheet) {

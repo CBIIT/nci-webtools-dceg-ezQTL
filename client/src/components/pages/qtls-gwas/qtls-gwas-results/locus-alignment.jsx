@@ -1,5 +1,4 @@
-import React, { useContext, useState } from 'react';
-import { RootContext } from '../../../../index';
+import React, { useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 // import { LoadingOverlay } from '../../../controls/loading-overlay/loading-overlay';
 import { LocusAlignmentPlot } from './locus-alignment-plot';
@@ -10,10 +9,10 @@ import {
   drawLocusAlignmentScatter,
 } from '../../../../services/actions';
 import { Form } from 'react-bootstrap';
+import { getInitialState } from '../../../../services/store';
 
 export function LocusAlignment() {
   const dispatch = useDispatch();
-  const { getInitialState } = useContext(RootContext);
 
   const {
     submitted,

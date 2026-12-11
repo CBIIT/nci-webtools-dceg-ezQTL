@@ -74,7 +74,7 @@ export function LocusLD() {
                     <div className="col-md-4">
                       <Form.Label
                         id="ld-association-data"
-                        className="mb-0 mr-auto"
+                        className="mb-0 me-auto"
                       >
                         LD Association Data
                       </Form.Label>
@@ -96,10 +96,13 @@ export function LocusLD() {
                         ]}
                         styles={{
                           menuPortal: (base) => ({ ...base, zIndex: 9999 }),
-                         placeholder: (base) => ({ ...base, color: '#495057' }),
-                       }}
-                       menuPortalTarget={document.body}
-                       filterOption={createFilter({ ignoreAccents: false })}
+                          placeholder: (base) => ({
+                            ...base,
+                            color: '#495057',
+                          }),
+                        }}
+                        menuPortalTarget={document.body}
+                        filterOption={createFilter({ ignoreAccents: false })}
                       />
                     </div>
                     <div className="col-md-4">
@@ -119,7 +122,9 @@ export function LocusLD() {
                       </Form.Label>
                       <ReactSelect
                         isDisabled={!submitted || ldAssocData.value !== 'QTL'}
-                        aria-disabled={!submitted || ldAssocData.value !== 'QTL'}
+                        aria-disabled={
+                          !submitted || ldAssocData.value !== 'QTL'
+                        }
                         inputId="qtls-results-ld-gene-input"
                         aria-label="Trait for QTL"
                         // label=""
@@ -131,14 +136,17 @@ export function LocusLD() {
                         onChange={(option) =>
                           dispatch(updateQTLsGWAS({ select_gene: option }))
                         }
-                       styles={{
-                         menuPortal: (base) => ({ ...base, zIndex: 9999 }),
-                         placeholder: (base) => ({ ...base, color: '#495057' }),
-                         singleValue: (base, state) => ({
-                           ...base,
-                           color: state.isDisabled ? '#495057' : base.color,
-                         }),
-                       }}
+                        styles={{
+                          menuPortal: (base) => ({ ...base, zIndex: 9999 }),
+                          placeholder: (base) => ({
+                            ...base,
+                            color: '#495057',
+                          }),
+                          singleValue: (base, state) => ({
+                            ...base,
+                            color: state.isDisabled ? '#495057' : base.color,
+                          }),
+                        }}
                         menuPortalTarget={document.body}
                         filterOption={createFilter({ ignoreAccents: false })}
                       />

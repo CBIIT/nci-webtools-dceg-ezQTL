@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useDeferredValue, useMemo, useState } from 'react';
 import BTable from 'react-bootstrap/Table';
 import { Dropdown, Form, Row, Col, Button } from 'react-bootstrap';
 import {
@@ -16,6 +16,10 @@ import {
   faSortDown,
 } from '@fortawesome/free-solid-svg-icons';
 import { CSVLink, CSVDownload } from 'react-csv';
+
+function splitKey({ key, ...props }) {
+  return [key, props];
+}
 
 function GlobalFilter({ globalFilter, setGlobalFilter, handleSearch, title }) {
   const [value, setValue] = React.useState(globalFilter);
@@ -67,7 +71,7 @@ function PaginationText({
   plural = 'entries',
 }) {
   return size > 0 ? (
-    <span className="react-bootstrap-table-pagination-total ml-2 small text-muted">
+    <span className="react-bootstrap-table-pagination-total ms-2 small text-muted">
       Showing&nbsp;
       {1 + to - from < size && `${from} to ${to} of `}
       {size.toLocaleString()}
@@ -147,6 +151,9 @@ export default function Table({
 
   const csvData = data && data.length > 0 ? exportCSV(data) : [];
 
+  const deferredPage = useDeferredValue(page);
+  const isStale = deferredPage !== page;
+
   return (
     <div className="mb-5">
       <Row className="mb-2">
@@ -186,7 +193,7 @@ export default function Table({
                           /\s/g,
                           ''
                         )}-${id}-visibility`}
-                        className="my-1 px-2"
+                        className="column-toggle my-1 px-2"
                       >
                         <Form.Check
                           type="checkbox"
@@ -216,88 +223,106 @@ export default function Table({
       <Row>
         <Col>
           <div className="table-responsive" tabIndex="0">
-          <BTable
-            striped
-            bordered
-            hover
-            size="sm"
-            {...getTableProps()}
-            className="mb-2"
-          >
-            <thead>
-              {headerGroups.map((headerGroup) => (
-                <tr {...headerGroup.getHeaderGroupProps()}>
-                  {headerGroup.headers.map((column) => (
-                    <th
-                      id={column.id.replace(/\s|\W/g, '') + `-${controlId}`}
-                      {...column.getHeaderProps(column.getSortByToggleProps())}
-                      className="text-nowrap"
-                    >
-                      {column.render('Header')}
-                      {column.canSort && (
-                        <span>
-                          {' '}
-                          {column.isSorted ? (
-                            column.isSortedDesc ? (
-                              <FontAwesomeIcon
-                                className="text-primary"
-                                icon={faSortDown}
-                              />
-                            ) : (
-                              <FontAwesomeIcon
-                                className="text-primary"
-                                icon={faSortUp}
-                              />
-                            )
-                          ) : (
-                            <FontAwesomeIcon
-                              className="text-muted"
-                              icon={faSort}
-                            />
-                          )}
-                        </span>
-                      )}
-                      <div>
-                        {/* Use column search if global search isn't used */}
-                        {globalSearch == undefined
-                          ? column.render('Filter')
-                          : null}
-                      </div>
-                    </th>
+            <BTable
+              striped
+              bordered
+              hover
+              size="sm"
+              {...getTableProps()}
+              className="mb-2"
+            >
+              <thead>
+                {headerGroups.map((headerGroup) => {
+                  const [groupKey, groupProps] = splitKey(
+                    headerGroup.getHeaderGroupProps()
+                  );
+                  return (
+                    <tr key={groupKey} {...groupProps}>
+                      {headerGroup.headers.map((column) => {
+                        const [headerKey, headerProps] = splitKey(
+                          column.getHeaderProps(column.getSortByToggleProps())
+                        );
+                        return (
+                          <th
+                            key={headerKey}
+                            id={
+                              column.id.replace(/\s|\W/g, '') + `-${controlId}`
+                            }
+                            {...headerProps}
+                            className="text-nowrap"
+                          >
+                            {column.render('Header')}
+                            {column.canSort && (
+                              <span>
+                                {' '}
+                                {column.isSorted ? (
+                                  column.isSortedDesc ? (
+                                    <FontAwesomeIcon
+                                      className="text-primary"
+                                      icon={faSortDown}
+                                    />
+                                  ) : (
+                                    <FontAwesomeIcon
+                                      className="text-primary"
+                                      icon={faSortUp}
+                                    />
+                                  )
+                                ) : (
+                                  <FontAwesomeIcon
+                                    className="text-muted"
+                                    icon={faSort}
+                                  />
+                                )}
+                              </span>
+                            )}
+                            <div>
+                              {/* Use column search if global search isn't used */}
+                              {globalSearch == undefined
+                                ? column.render('Filter')
+                                : null}
+                            </div>
+                          </th>
+                        );
+                      })}
+                    </tr>
+                  );
+                })}
+              </thead>
+              <tbody
+                {...getTableBodyProps}
+                style={{ opacity: isStale ? 0.6 : 1 }}
+              >
+                {!data ||
+                  (data.length === 0 && (
+                    <tr>
+                      {columns.map((_, i) => {
+                        return (
+                          <td
+                            style={{ height: '200px' }}
+                            key={`${title}-td-${i}`}
+                          ></td>
+                        );
+                      })}
+                    </tr>
                   ))}
-                </tr>
-              ))}
-            </thead>
-            <tbody {...getTableBodyProps}>
-              {!data ||
-                (data.length === 0 && (
-                  <tr>
-                    {columns.map((_, i) => {
-                      return (
-                        <td
-                          style={{ height: '200px' }}
-                          key={`${title}-td-${i}`}
-                        ></td>
-                      );
-                    })}
-                  </tr>
-                ))}
-              {page.map((row, i) => {
-                prepareRow(row);
-                return (
-                  <tr {...row.getRowProps()}>
-                    {row.cells.map((cell, i) => {
-                      return (
-                        <td {...cell.getCellProps()} key={`${title}-td-${i}`}>
-                          {cell.render('Cell')}
-                        </td>
-                      );
-                    })}
-                  </tr>
-                );
-              })}
-            </tbody>
-          </BTable>
+                {deferredPage.map((row, i) => {
+                  prepareRow(row);
+                  const [rowKey, rowProps] = splitKey(row.getRowProps());
+                  return (
+                    <tr key={rowKey} {...rowProps}>
+                      {row.cells.map((cell, i) => {
+                        const [, cellProps] = splitKey(cell.getCellProps());
+                        return (
+                          <td {...cellProps} key={`${title}-td-${i}`}>
+                            {cell.render('Cell')}
+                          </td>
+                        );
+                      })}
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </BTable>
           </div>
         </Col>
       </Row>
@@ -326,7 +351,7 @@ export default function Table({
         </Col>
 
         <Col className="d-flex">
-          <div className="ml-auto">
+          <div className="ms-auto">
             <Button
               disabled={!canPreviousPage}
               className={`p-2 ${!canPreviousPage ? 'text-muted' : ''}`}

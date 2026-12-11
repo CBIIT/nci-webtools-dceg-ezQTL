@@ -3,8 +3,8 @@ import { check } from 'express-validator';
 import path from 'path';
 import multer from 'multer';
 import fs from 'fs-extra';
-import ExcelJS from 'exceljs';
-import archiver from 'archiver';
+import ExcelJS from 'exceljs-community';
+import { ZipArchive } from 'archiver';
 import { v1 as uuidv1 } from 'uuid';
 import { handleValidationErrors, logFiles } from './middleware.js';
 import {
@@ -213,7 +213,7 @@ export default function calculationRoutes(env) {
       const { request } = req.params;
       const output = path.resolve(env.OUTPUT_FOLDER, request);
       const jobState = await readJson(path.resolve(output, 'state.json'));
-      const archive = archiver('zip', { zlib: { level: 6 } });
+      const archive = new ZipArchive({ zlib: { level: 6 } });
       const filename = jobState?.state.jobName
         ? jobState.state.jobName.trim()
         : 'ezQTL_results';

@@ -97,7 +97,7 @@ export function LocusQuantifiation() {
                   <Form.Group className="col-md-4">
                     <Form.Label
                       id="quantification-trait"
-                      className="mb-0 mr-auto"
+                      className="mb-0 me-auto"
                     >
                       Trait ID
                     </Form.Label>
@@ -117,7 +117,7 @@ export function LocusQuantifiation() {
                   <Form.Group className="col-md-4">
                     <Form.Label
                       id="quantification-genotype"
-                      className="mb-0 mr-auto"
+                      className="mb-0 me-auto"
                     >
                       Genotype ID
                     </Form.Label>

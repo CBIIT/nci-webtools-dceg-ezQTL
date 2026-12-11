@@ -1,6 +1,5 @@
-import React, { useContext, useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useForm, useFieldArray, Controller } from 'react-hook-form';
-import { RootContext } from '../../../index';
 import {
   Form,
   Button,
@@ -21,13 +20,56 @@ import {
   updateAlert,
   submitLong,
 } from '../../../services/actions';
+import { getInitialState } from '../../../services/store';
 import Select from '../../controls/select/select';
 import Accordions from '../../controls/accordions/accordions';
 import { PopulationSelect } from '../../controls/population-select/population-select';
 
+function FileInput({
+  id,
+  fileName,
+  feedback,
+  isInvalid,
+  disabled,
+  value,
+  ...props
+}) {
+  return (
+    <>
+      <input
+        {...props}
+        id={id}
+        type="file"
+        className="d-none"
+        disabled={disabled}
+      />
+      <label
+        htmlFor={id}
+        className={`form-control d-flex align-items-center mb-0 ${
+          isInvalid ? 'is-invalid' : ''
+        }`}
+        style={{
+          cursor: disabled ? 'default' : 'pointer',
+          backgroundColor: disabled ? '#e9ecef' : undefined,
+        }}
+      >
+        <span className="text-truncate">{fileName || 'Choose File'}</span>
+        <span className="ms-auto ps-2 text-muted small text-nowrap">
+          Browse
+        </span>
+      </label>
+      <Form.Control.Feedback
+        type="invalid"
+        className={isInvalid ? 'd-block' : undefined}
+      >
+        {feedback}
+      </Form.Control.Feedback>
+    </>
+  );
+}
+
 export function QTLsGWASForm() {
   const dispatch = useDispatch();
-  const { getInitialState } = useContext(RootContext);
 
   const [useQuantification, toggleQuantification] = useState(false);
   const [valid, setValid] = useState(null);
@@ -511,7 +553,7 @@ export function QTLsGWASForm() {
           <Row>
             <Form.Group className="col-sm-12">
               <div className="d-flex">
-                <Form.Label className="mb-0 mr-auto">
+                <Form.Label className="mb-0 me-auto">
                   Association (QTL) Data
                 </Form.Label>
                 <Controller
@@ -644,17 +686,15 @@ export function QTLsGWASForm() {
                   name="_associationFile"
                   control={control}
                   render={({ field }) => (
-                    <Form.File
+                    <FileInput
                       {...field}
                       id="qtls-association-file"
-                      value=""
                       title="Association (QTL) Data User File Upload Input"
                       disabled={submitted}
-                      label={
+                      fileName={
                         associationFileName ||
                         associationFile ||
-                        _associationFile.name ||
-                        'Choose File'
+                        _associationFile.name
                       }
                       onChange={(e) => {
                         if (e.target.files.length) {
@@ -663,7 +703,6 @@ export function QTLsGWASForm() {
                       }}
                       isInvalid={errors._associationFile}
                       feedback="Please upload a data file"
-                      custom
                     />
                   )}
                 />
@@ -671,7 +710,7 @@ export function QTLsGWASForm() {
             </Form.Group>
             <Form.Group className="col-sm-12">
               <div className="d-flex">
-                <Form.Label className="mb-0 mr-auto">GWAS Data</Form.Label>
+                <Form.Label className="mb-0 me-auto">GWAS Data</Form.Label>
                 <Controller
                   name="gwasPublic"
                   control={control}
@@ -764,18 +803,12 @@ export function QTLsGWASForm() {
                   name="_gwasFile"
                   control={control}
                   render={({ field }) => (
-                    <Form.File
+                    <FileInput
                       {...field}
                       id="qtls-gwas-file"
-                      value=""
                       title="GWAS Data User File Upload Input"
                       disabled={submitted}
-                      label={
-                        gwasFileName ||
-                        gwasFile ||
-                        _gwasFile.name ||
-                        'Choose File'
-                      }
+                      fileName={gwasFileName || gwasFile || _gwasFile.name}
                       onChange={(e) => {
                         if (e.target.files.length) {
                           setValue('_gwasFile', e.target.files[0]);
@@ -783,7 +816,6 @@ export function QTLsGWASForm() {
                       }}
                       isInvalid={errors._gwasFile}
                       feedback="Please upload a data file"
-                      custom
                     />
                   )}
                 />
@@ -823,16 +855,13 @@ export function QTLsGWASForm() {
                     control={control}
                     rules={{ required: useQuantification }}
                     render={({ field }) => (
-                      <Form.File
+                      <FileInput
                         {...field}
                         id="qtls-quantification-file"
-                        value=""
                         title="Quantification Data User File Upload Input"
                         disabled={submitted}
-                        label={
-                          quantificationFile ||
-                          _quantificationFile.name ||
-                          'Choose File'
+                        fileName={
+                          quantificationFile || _quantificationFile.name
                         }
                         onChange={(e) => {
                           if (e.target.files.length) {
@@ -842,7 +871,6 @@ export function QTLsGWASForm() {
                         isInvalid={errors._quantificationFile}
                         feedback="Please input accompanying Quantification Data File with
                         Genotype Data File."
-                        custom
                       />
                     )}
                   />
@@ -854,15 +882,12 @@ export function QTLsGWASForm() {
                     control={control}
                     rules={{ required: useQuantification }}
                     render={({ field }) => (
-                      <Form.File
+                      <FileInput
                         {...field}
                         id="qtls-genotype-file"
-                        value=""
                         title="Genotype Data User File Upload Input"
                         disabled={submitted}
-                        label={
-                          genotypeFile || _genotypeFile.name || 'Choose File'
-                        }
+                        fileName={genotypeFile || _genotypeFile.name}
                         onChange={(e) => {
                           if (e.target.files.length) {
                             setValue('_genotypeFile', e.target.files[0]);
@@ -871,7 +896,6 @@ export function QTLsGWASForm() {
                         isInvalid={errors._quantificationFile}
                         feedback="Please input accompanying Genotype Data File with
                         Quantification Data File."
-                        custom
                       />
                     )}
                   />
@@ -888,7 +912,7 @@ export function QTLsGWASForm() {
         <Row>
           <Form.Group className="col-sm-12 mb-0">
             <div className="d-flex">
-              <Form.Label className="mb-0 mr-auto">LD Data</Form.Label>
+              <Form.Label className="mb-0 me-auto">LD Data</Form.Label>
               <Controller
                 name="ldPublic"
                 control={control}
@@ -913,7 +937,7 @@ export function QTLsGWASForm() {
             </div>
             {ldPublic || storeLdPublic ? (
               <div>
-                <Form.Row>
+                <Row>
                   <Col>
                     <Controller
                       name="ldProject"
@@ -933,8 +957,8 @@ export function QTLsGWASForm() {
                       )}
                     />
                   </Col>
-                </Form.Row>
-                <Form.Row>
+                </Row>
+                <Row>
                   <Col>
                     {ldProject.value != 'UKBB' ? (
                       <>
@@ -962,21 +986,19 @@ export function QTLsGWASForm() {
                       />
                     )}
                   </Col>
-                </Form.Row>
+                </Row>
               </div>
             ) : (
               <Controller
                 name="_LDFile"
                 control={control}
                 render={({ field }) => (
-                  <Form.File
+                  <FileInput
                     {...field}
                     id="qtls-ld-file"
-                    value=""
+                    title="LD Data User File Upload Input"
                     disabled={submitted}
-                    label={
-                      LDFileName || LDFile || _LDFile.name || 'Choose File'
-                    }
+                    fileName={LDFileName || LDFile || _LDFile.name}
                     onChange={(e) => {
                       if (e.target.files.length) {
                         setValue('_LDFile', e.target.files[0]);
@@ -984,7 +1006,6 @@ export function QTLsGWASForm() {
                     }}
                     isInvalid={errors._LDFile}
                     feedback="Please upload a data file"
-                    custom
                   />
                 )}
               />
@@ -998,7 +1019,7 @@ export function QTLsGWASForm() {
       component: locusFields.map((item, index) => (
         <div key={item.id}>
           <div className="border rounded p-2 mb-1">
-            <Form.Row>
+            <Row>
               {index > 0 && (
                 <Col className="d-flex justify-content-end">
                   <Button
@@ -1015,8 +1036,8 @@ export function QTLsGWASForm() {
                   </Button>
                 </Col>
               )}
-            </Form.Row>
-            <Form.Row>
+            </Row>
+            <Row>
               <Col>
                 <Form.Label className="mb-0">
                   cis-QTL Distance <span style={{ color: 'red' }}>*</span>
@@ -1028,22 +1049,24 @@ export function QTLsGWASForm() {
                     placement="right"
                     overlay={
                       <Popover id="popover-basic" style={{ zIndex: 9999 }}>
-                        <Popover.Title as="h3">cis-QTL Distance</Popover.Title>
-                        <Popover.Content>
+                        <Popover.Header as="h3">
+                          cis-QTL Distance
+                        </Popover.Header>
+                        <Popover.Body>
                           <p>
                             Please be aware that a large cis-QTL distance will
                             significantly increase the running time of the job,
                             and the job may fail due to the large extracted data
                             size.
                           </p>
-                        </Popover.Content>
+                        </Popover.Body>
                       </Popover>
                     }
                     rootClose
                   >
                     <Button
                       variant="link"
-                      className="p-0 font-weight-bold"
+                      className="p-0 fw-bold"
                       aria-label="collapse data info"
                     >
                       <FontAwesomeIcon
@@ -1078,10 +1101,10 @@ export function QTLsGWASForm() {
                   Enter distance between 1 and 1000Kb.
                 </Form.Control.Feedback>
               </Col>
-            </Form.Row>
+            </Row>
             {usePublic ? (
               <>
-                <Form.Row>
+                <Row>
                   <Col>
                     <Controller
                       name={`locusInformation.${index}.select_chromosome`}
@@ -1130,8 +1153,8 @@ export function QTLsGWASForm() {
                         </div>
                       )}
                   </Col>
-                </Form.Row>
-                <Form.Row>
+                </Row>
+                <Row>
                   <Col>
                     <Form.Label className="mb-0">
                       Position <span style={{ color: 'red' }}>*</span>
@@ -1159,10 +1182,10 @@ export function QTLsGWASForm() {
                       Enter a valid position
                     </Form.Control.Feedback>
                   </Col>
-                </Form.Row>
+                </Row>
               </>
             ) : (
-              <Form.Row>
+              <Row>
                 <Col>
                   <Form.Label className="mb-0">
                     SNP{' '}
@@ -1198,7 +1221,7 @@ export function QTLsGWASForm() {
                     Enter a valid RS number
                   </Form.Control.Feedback>
                 </Col>
-              </Form.Row>
+              </Row>
             )}
           </div>
 
@@ -1264,14 +1287,14 @@ export function QTLsGWASForm() {
                 : {}
             }
           >
-            <span className="sr-only">Load Sample Data</span>
+            <span className="visually-hidden">Load Sample Data</span>
             Load Sample Data
           </Link>
         </Col>
 
         <Col sm="6" className="d-flex">
           <a
-            className="font-14 ml-auto"
+            className="font-14 ms-auto"
             href="assets/files/MX2.examples.gz"
             download
           >
@@ -1291,7 +1314,7 @@ export function QTLsGWASForm() {
                   render={({ field }) => (
                     <Form.Check.Input
                       {...field}
-                      className="mr-0"
+                      className="me-0"
                       title="Long Job Submission"
                       type="checkbox"
                       checked={useQueue}
@@ -1300,7 +1323,7 @@ export function QTLsGWASForm() {
                   )}
                 />
               </Form.Check>
-              <Form.Label className="mr-auto">Submit Long Job</Form.Label>
+              <Form.Label className="me-auto">Submit Long Job</Form.Label>
             </Form.Group>
           </Col>
         </Row>

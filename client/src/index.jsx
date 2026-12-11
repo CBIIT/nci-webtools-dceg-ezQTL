@@ -1,31 +1,15 @@
 // react-table v7 dist expects a global regeneratorRuntime (CRA used to provide it)
 import 'regenerator-runtime/runtime';
-import React, { createContext } from 'react';
-import ReactDOM from 'react-dom';
+import React from 'react';
+import { createRoot } from 'react-dom/client';
 import { Provider } from 'react-redux';
-import clonedeep from 'lodash.clonedeep';
 import { getStore } from './services/store';
 import { App } from './app';
 
-export const RootContext = createContext({
-  getInitialState: (_) => {},
-});
-
 getStore().then((store) => {
-  // disconnect initialState from store state
-  const initialState = clonedeep(store.getState());
-
-  ReactDOM.render(
-    <RootContext.Provider
-      value={{
-        // always return new references
-        getInitialState: (_) => clonedeep(initialState),
-      }}
-    >
-      <Provider store={store}>
-        <App />
-      </Provider>
-    </RootContext.Provider>,
-    document.getElementById('root')
+  createRoot(document.getElementById('root')).render(
+    <Provider store={store}>
+      <App />
+    </Provider>
   );
 });

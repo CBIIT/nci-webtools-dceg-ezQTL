@@ -3,6 +3,7 @@ import React from 'react';
 export function Home() {
   return (
     <div className="p-3">
+      <title>ezQTL</title>
       <div id="home-logo" className="text-center">
         <img height="150" src="assets/images/ezqtl-logo.png" alt="ezQTL Logo" />
       </div>

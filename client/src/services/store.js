@@ -1,8 +1,8 @@
 import { createStore, applyMiddleware, compose } from 'redux';
 import { rootReducer } from './reducers';
-import ReduxThunk from 'redux-thunk';
+import { thunk as ReduxThunk } from 'redux-thunk';
 
-export const getInitialState = async () => {
+export const getInitialState = () => {
   let initialState = {
     qtlsGWAS: {
       openSidebar: true,
@@ -158,7 +158,7 @@ export const getInitialState = async () => {
 export const getStore = async (_) =>
   createStore(
     rootReducer,
-    await getInitialState(),
+    getInitialState(),
     compose(
       applyMiddleware(ReduxThunk),
       window.__REDUX_DEVTOOLS_EXTENSION__
